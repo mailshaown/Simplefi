@@ -52,6 +52,7 @@ for(const theme of ['Light','Dark']){
     async function scan(view){
       const r=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']).analyze();
       await testInfo.attach(view+'-'+theme,{body:JSON.stringify(r.violations,null,2),contentType:'application/json'});
+      for(const v of r.violations) console.log(JSON.stringify({view,theme,rule:v.id,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary}))}));
       failures.push(...r.violations.map(v=>view+': '+v.id+' ('+v.nodes.length+' nodes)'));
     }
     for(const view of ['hub','bundles','workspace','all','settings','focus']){
