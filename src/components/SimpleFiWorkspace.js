@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useState, useEffect, useRef } from "react";
 import {
   BUDGET_BASELINES,
   calculate503020,
@@ -44,23 +44,27 @@ const B = BUDGET_BASELINES;
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 const NAV_VIEWS = [
-  { id: "hub", label: "Home Hub" },
+  { id: "hub", label: "Overview" },
+  { id: "bundles", label: "Bundles" },
   { id: "workspace", label: "My Workspace" },
   { id: "focus", label: "Focus Mode" },
-  { id: "all", label: "All Calculators" },
+  { id: "all", label: "Calculators" },
+  { id: "settings", label: "Settings" },
 ];
 
+const glyphs = {hub:"M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z",bundles:"M2 7l10-5 10 5-10 5z M2 12l10 5 10-5 M2 17l10 5 10-5",workspace:"M3 4h18v16H3z M3 10h18 M11 10v10",focus:"M8 3H3v5 M16 3h5v5 M3 16v5h5 M21 16v5h-5",all:"M5 2h14v20H5z M8 6h8 M8 11h2 M14 11h2 M8 16h2 M14 16h2",settings:"M12 3v3 M12 18v3 M3 12h3 M18 12h3 M5 5l3 3 M16 16l3 3 M5 19l3-3 M16 8l3-3 M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8",mortgage:"M3 10l9-7 9 7v11H3z M9 21v-8h6v8",auto:"M3 10l2-6h14l2 6v8H3z M3 12h18 M6 18v3 M18 18v3",credit:"M2 5h20v14H2z M2 10h20 M6 15h5",insurance:"M12 2l9 4v6c0 5-5 8-9 10-4-2-9-5-9-10V6z M8 12l3 3 5-6",rent:"M8 3a5 5 0 1 0 0 10 5 5 0 0 0 0-10 M12 12l9 9 M17 17l3-3",expenses:"M5 3h14v18l-3-2-4 2-4-2-3 2z M8 8h8 M8 12h8 M8 16h5",surplus:"M2 5h20v15H2z M22 11h-6v5h6",budget:"M12 3a9 9 0 1 0 9 9h-9z",emergency:"M2 12a10 10 0 0 1 20 0z M12 12v7a3 3 0 0 0 6 0",savings:"M3 13c0-6 5-8 10-8l4-2v4l3 4h2v5h-3l-2 4h-3v-3H8v3H5v-5z"};
+const bundleIcons = {cashflow:"surplus",renter:"rent",homebuyer:"mortgage",debt:"credit"};
+function Cue({id}) {return <svg aria-hidden="true" viewBox="0 0 24 24" className="sf-cue" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={glyphs[id] || glyphs.bundles}/></svg>}
 function Logo() {
-  return (
-    <svg aria-hidden viewBox="0 0 28 28" className="size-7 shrink-0">
-      <rect width="28" height="28" rx="8" fill="var(--ink)" />
-      <rect x="7" y="14" width="3.5" height="7" rx="1.2" fill="var(--bg)" opacity="0.55" />
-      <rect x="12.25" y="10" width="3.5" height="11" rx="1.2" fill="var(--bg)" opacity="0.8" />
-      <rect x="17.5" y="6.5" width="3.5" height="14.5" rx="1.2" fill="var(--accent)" />
-    </svg>
-  );
+ return <svg aria-hidden="true" viewBox="0 0 82 70" className="sf-logo">
+ <rect x="35" y="10" width="36" height="49" rx="7" fill="#122c40" stroke="#7893a4"/>
+ <rect x="40" y="15" width="26" height="13" rx="3" fill="#e9f3ed"/>
+ <g fill="#fff">{[32,41,50].flatMap(y=>[40,50].map(x=><rect key={x+":"+y} x={x} y={y} width="7" height="6" rx="2"/>))}<rect x="60" y="32" width="6" height="6" rx="2"/></g>
+ <rect x="60" y="41" width="6" height="14" rx="2" fill="#48cc59"/>
+ <g className="sf-dollar" fill="none" stroke="var(--logo-green)" strokeWidth="7" strokeLinecap="round"><path d="M29 16C9 5 2 31 21 33S37 58 13 51"/><path d="M20 8L20 60" strokeWidth="5"/></g>
+ <path className="sf-swoosh" pathLength="100" d="M5 58C15 73 78 62 77 38" stroke="var(--logo-green)" strokeWidth="3.5" fill="none" strokeLinecap="round"/>
+ </svg>
 }
-
 function CombinedSnapshot({ items, onSelectModule }) {
   const total = items.reduce((acc, i) => acc + i.value, 0);
   const safeTotal = total || 1;
@@ -161,11 +165,20 @@ export default function SimpleFiWorkspace() {
   /* Navigation & Custom Dashboard Builder ("My Workspace") state     */
   /* ---------------------------------------------------------------- */
   const initialPreset = WORKSPACE_PRESETS.find((p) => p.id === DEFAULT_PRESET_ID);
-  const [view, setView] = useState("workspace");
+  const [view, setView] = useState("hub");
   const [activeModules, setActiveModules] = useState(() => [...initialPreset.modules]);
   const [customizerOpen, setCustomizerOpen] = useState(false);
   const [focusedModule, setFocusedModule] = useState("mortgage");
 
+  const [theme, setTheme] = useState("auto");
+  const [largeText, setLargeText] = useState(false);
+  const [highContrast, setHighContrast] = useState(false);
+  const [reduceMotion, setReduceMotion] = useState(false);
+  const [search, setSearch] = useState("");
+  const mainRef = useRef(null);
+  const previousView = useRef(view);
+  useEffect(() => { if (previousView.current !== view) { mainRef.current?.focus(); previousView.current = view; } }, [view]);
+  useEffect(() => { const root = document.documentElement; root.dataset.sfTheme = theme; root.dataset.sfText = largeText ? "large" : "normal"; root.dataset.sfContrast = highContrast ? "high" : "normal"; root.dataset.sfMotion = reduceMotion ? "reduce" : "auto"; }, [theme, largeText, highContrast, reduceMotion]);
   const presetState = useMemo(() => detectPresetState(activeModules), [activeModules]);
 
   const handleLoadPreset = useCallback((presetId) => {
@@ -409,7 +422,8 @@ export default function SimpleFiWorkspace() {
   const nextFocus = MODULES[(focusIndex + 1) % MODULES.length];
 
   return (
-    <div>
+    <div className="sf-app">
+      <a href="#sf-main" className="sf-skip">Skip to main content</a>
       {/* -------------------------------------------------------------- */}
       {/* Top header & view navigation                                   */}
       {/* -------------------------------------------------------------- */}
@@ -423,7 +437,7 @@ export default function SimpleFiWorkspace() {
             aria-label="SimpleFi Home Hub"
           >
             <Logo />
-            <span className="text-[1.0625rem] font-semibold tracking-[-0.02em]">SimpleFi</span>
+            <span className="sf-wordmark">Simple<span>Fi</span>.</span>
           </button>
           <span className="inline-flex items-center gap-1.5 text-[0.6875rem] text-muted sm:hidden">
             <span className="size-1.5 rounded-full bg-accent" />
@@ -432,8 +446,8 @@ export default function SimpleFiWorkspace() {
         </div>
 
         <nav
-          aria-label="Workspace views"
-          className="flex items-center gap-1 overflow-x-auto rounded-xl bg-surface-2 p-1 shadow-[inset_0_0_0_1px_var(--line)]"
+          aria-label="Main navigation"
+          className="sf-nav flex flex-wrap items-center gap-1 rounded-xl bg-surface-2 p-1"
         >
           {NAV_VIEWS.map((item) => {
             const active = view === item.id;
@@ -450,7 +464,7 @@ export default function SimpleFiWorkspace() {
                     : "text-muted hover:text-ink"
                 }`}
               >
-                <span>{item.label}</span>
+                <Cue id={item.id}/><span>{item.label}</span>
                 {item.id === "workspace" && (
                   <span
                     className={`num inline-flex min-w-[1.25rem] items-center justify-center rounded-full px-1.5 py-0.5 text-[0.6875rem] leading-none ${
@@ -474,7 +488,9 @@ export default function SimpleFiWorkspace() {
         </p>
       </header>
 
-      <main className="pt-8 pb-16">
+      <main id="sf-main" ref={mainRef} tabIndex={-1} className="pt-8 pb-16">
+        {view === "settings" && <section aria-labelledby="settings-heading" className="space-y-5"><h1 id="settings-heading" className="text-3xl font-semibold">Appearance &amp; accessibility</h1><div className="card sf-settings p-6 space-y-4"><label className="flex flex-col gap-2">Color theme<select value={theme} onChange={e=>setTheme(e.target.value)}><option value="auto">System default</option><option value="light">Light</option><option value="dark">Dark</option></select></label><label><input type="checkbox" checked={largeText} onChange={e=>setLargeText(e.target.checked)}/> Larger text</label><label><input type="checkbox" checked={highContrast} onChange={e=>setHighContrast(e.target.checked)}/> Enhanced contrast</label><label><input type="checkbox" checked={reduceMotion} onChange={e=>setReduceMotion(e.target.checked)}/> Reduce motion</label><p className="text-muted">System reduced-motion preferences are always respected.</p></div></section>}
+        {view === "bundles" && <section aria-labelledby="bundles-heading" className="space-y-5"><h1 id="bundles-heading" className="text-3xl font-semibold">Financial bundles</h1><p>Choose a goal to load connected calculators. Your inputs are retained.</p><div className="grid gap-4 sm:grid-cols-2">{WORKSPACE_PRESETS.map(p=><button key={p.id} className="card sf-bundle p-6 text-left" onClick={()=>handleLoadPreset(p.id)}><Cue id={bundleIcons[p.id]}/><h2 className="text-lg font-semibold">{p.title}</h2><p className="text-muted">{p.subtitle}</p><p>{p.modules.length} connected tools →</p></button>)}<button className="card sf-bundle p-6 text-left" onClick={()=>{setActiveModules([]);setCustomizerOpen(true);setView("workspace")}}><Cue id="bundles"/><h2 className="text-lg font-semibold">Build your own</h2><p>Choose any calculators</p></button></div></section>}
         {/* ============================================================ */}
         {/* VIEW 1: MY WORKSPACE (Custom Dashboard Builder + Presets)    */}
         {/* ============================================================ */}
@@ -526,7 +542,7 @@ export default function SimpleFiWorkspace() {
                   aria-label="Quick-Load Workspace Presets"
                   className="flex flex-wrap items-center gap-2"
                 >
-                  <span className="eyebrow mr-1">Presets:</span>
+                  <span className="eyebrow mr-1">Bundles:</span>
                   {WORKSPACE_PRESETS.map((preset) => {
                     const active = presetState.kind === "preset" && presetState.presetId === preset.id;
                     return (
@@ -548,7 +564,7 @@ export default function SimpleFiWorkspace() {
                             active ? "bg-accent" : "bg-line-strong"
                           }`}
                         />
-                        <span>{preset.title}</span>
+                        <Cue id={bundleIcons[preset.id]}/><span>{preset.title}</span>
                       </button>
                     );
                   })}
@@ -570,6 +586,7 @@ export default function SimpleFiWorkspace() {
                     id="workspace-customize-btn"
                     type="button"
                     aria-expanded={customizerOpen}
+                    aria-controls="workspace-customizer-tray"
                     onClick={() => setCustomizerOpen((v) => !v)}
                     className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all active:scale-[0.98] ${
                       customizerOpen
@@ -711,6 +728,7 @@ export default function SimpleFiWorkspace() {
               )}
             </div>
 
+            {customizerOpen && activeModules.length > 0 && <section className="card p-5 space-y-3" aria-label="Arrange calculators"><h2 className="font-semibold">Arrange your tools</h2>{activeModules.map((id,index)=><div key={id} className="flex flex-wrap items-center justify-between gap-2"><span>{MODULE_BY_ID[id].title}</span><div className="flex gap-2">{[-1,1].map(delta=><button key={delta} type="button" disabled={index+delta<0 || index+delta>=activeModules.length} aria-label={`${delta<0?"Move up":"Move down"} ${MODULE_BY_ID[id].title}`} className="rounded-lg border border-line px-3" onClick={()=>setActiveModules(current=>{const next=[...current];[next[index],next[index+delta]]=[next[index+delta],next[index]];return next})}>{delta<0?"↑ Up":"↓ Down"}</button>)}</div></div>)}</section>}
             {/* Active Workspace Grid OR Blank Canvas Empty State */}
             {activeModules.length === 0 ? (
               <div
@@ -765,17 +783,18 @@ export default function SimpleFiWorkspace() {
                 id="hub-heading"
                 className="mt-1.5 max-w-[20ch] text-[2.25rem] leading-[1.06] font-semibold tracking-[-0.035em] text-balance sm:text-5xl"
               >
-                Know the number before you sign.
+                Money made simple.
               </h1>
               <p className="mt-3 max-w-[58ch] text-[0.9375rem] leading-relaxed text-ink-2 sm:text-base">
                 Launch a curated workspace pack for a life milestone, or open any of the 10 client-side calculators in distraction-free Focus Mode.
               </p>
             </div>
 
+            <section aria-label="Monthly financial summary" className="sf-hero card p-6 space-y-3"><p>Monthly available balance</p><p className="num text-4xl font-semibold">{money(surplusResult.monthly)}</p><p className="font-semibold">{surplusResult.monthly > 0 ? "Budget surplus" : surplusResult.monthly < 0 ? "Budget deficit" : "Balanced budget"}</p><div className="grid gap-3 sm:grid-cols-3"><div>Income <strong className="block">{money(surplusResult.income)}</strong></div><div>Expenses <strong className="block">{money(surplusResult.expenses)}</strong></div><div>Savings rate <strong className="block">{surplusResult.savingsRate}%</strong></div></div></section>
             {/* Scenario Pack Launcher */}
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <h2 className="text-sm font-semibold text-ink">Workspace Scenario Packs</h2>
+                <h2 className="text-sm font-semibold text-ink">Financial bundles</h2>
                 <button
                   type="button"
                   onClick={() => setView("workspace")}
@@ -794,7 +813,7 @@ export default function SimpleFiWorkspace() {
                     className="card flex flex-col justify-between p-5 text-left transition-transform hover:-translate-y-0.5"
                   >
                     <div>
-                      <p className="eyebrow">{preset.modules.length} modules</p>
+                      <Cue id={bundleIcons[preset.id]}/><p className="eyebrow">{preset.modules.length} connected tools</p>
                       <h3 className="mt-1.5 text-[0.9375rem] font-semibold text-ink">{preset.title}</h3>
                       <p className="mt-1 text-xs leading-relaxed text-muted">{preset.subtitle}</p>
                     </div>
@@ -806,18 +825,19 @@ export default function SimpleFiWorkspace() {
               </div>
             </div>
 
+            <label className="sf-search flex flex-col gap-2">Find a calculator<input type="search" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search calculators"/></label>
             {/* All 10 Modules Directory with live state readouts */}
             {["Loans & Protection", "Cash Flow, Budgeting & Goals"].map((groupName) => (
               <div key={groupName} className="space-y-3">
                 <h2 className="text-sm font-semibold text-ink">{groupName}</h2>
                 <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
-                  {MODULES.filter((m) => m.group === groupName).map((m) => {
+                  {MODULES.filter((m) => m.group === groupName && `${m.title} ${m.summary}`.toLowerCase().includes(search.toLowerCase())).map((m) => {
                     const inWorkspace = activeModules.includes(m.id);
                     return (
                       <div key={m.id} className="card flex flex-col justify-between p-5">
                         <div>
                           <div className="flex items-center justify-between gap-2">
-                            <span className="eyebrow">{m.code}</span>
+                            <Cue id={m.id}/>
                             <span className="num rounded-full bg-surface-2 px-2.5 py-0.5 text-xs font-semibold text-ink shadow-[inset_0_0_0_1px_var(--line)]">
                               {liveReadouts[m.id]}
                             </span>
