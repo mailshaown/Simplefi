@@ -1,0 +1,4 @@
+:HL["/Simplefi/_next/static/chunks/363y3yd96w-g6.css","style"]
+2:[["children",{"s":"__PAGE__","h":160}]]
+1:[["children",{"s":"/_not-found","h":96,"c":"$Q2"}]]
+0:{"b":"_i7Zfe-J54l8R1hImjM0L","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
