@@ -2,7 +2,9 @@
 
 A minimalist, fully client-side financial dashboard built with **Next.js** and **Tailwind CSS**.
 
-Four side-by-side calculators, each preloaded with U.S. national averages:
+## Calculators
+
+### Major obligations (`src/components/Dashboard.js`)
 
 | Calculator | What it computes |
 | --- | --- |
@@ -11,34 +13,31 @@ Four side-by-side calculators, each preloaded with U.S. national averages:
 | **Credit card paydown** | Months to debt-free at a fixed payment, total interest, comparison vs. issuer minimum payments, payment needed to clear in 2 or 3 years |
 | **Insurance estimate** | Directional auto, home and term-life premiums using multiplicative rating factors anchored to national averages |
 
-A combined snapshot at the top sums the monthly cost of all four.
+### Cash flow, budgeting & savings (`src/components/BudgetDashboard.js`)
+
+Every card in this section includes a **US avg / Custom** toggle that switches between 2026 U.S. national baselines and your custom inputs without discarding edits.
+
+| Calculator | What it computes |
+| --- | --- |
+| **Rent & move-in cost** | Upfront move-in cash (first month + 0.5×–2× security deposit), annual rent and 30%-rule income |
+| **Daily expense log** | Dynamic recurring expense list (daily/weekly/biweekly/monthly/yearly → monthly equivalent), seeded with groceries and gas baselines |
+| **Income vs. expense surplus** | Monthly/yearly take-home conversion, auto-sync with the Expense Log (or manual override), net monthly & annual surplus/deficit |
+| **50/30/20 budget planner** | Needs (50%), Wants (30%) and Savings/Debt (20%) allocations, synced with the Income Calculator or standalone |
+| **Emergency fund target** | 1, 3, 6 or 12-month target reserve (standalone or synced from rent + Expense Log) and months to reach goal |
+| **Savings goal tracker** | Progress bar, percentage saved, remaining balance and target completion date |
 
 ## Privacy and architecture
 
-- All math lives in [`src/lib/finance.js`](src/lib/finance.js) as pure JavaScript functions: no network calls, no external APIs, no trackers.
-- Defaults are in `NATIONAL_AVERAGES` in the same file, so you can update them in one place.
+- All math lives in [`src/lib/finance.js`](src/lib/finance.js) and [`src/lib/budget.js`](src/lib/budget.js) as pure JavaScript functions: no network calls, no external APIs, no third-party finance libraries.
+- Defaults live in `NATIONAL_AVERAGES` and `BUDGET_BASELINES`.
 
 ## Getting started
 
 ```bash
 npm install
 npm run dev     # http://localhost:3000
-npm test        # unit tests for the calculation engine (node:test)
+npm test        # unit tests for both calculation engines (node:test)
 npm run build   # production build
 ```
-
-## Default baselines
-
-| Input | Default |
-| --- | --- |
-| Home price | $420,000 (median existing-home price) |
-| Down payment | 15% |
-| Mortgage rate | 6.3%, 30-year fixed |
-| Property tax | 0.9% effective |
-| Home insurance | $2,400/yr |
-| Vehicle price | $49,000, $6,500 down, 6.9% APR, 72 months, 6% sales tax |
-| Credit card | $6,500 balance, 21.5% APR, $250/mo |
-| Auto insurance | $2,650/yr full coverage |
-| Term life | 35-year-old, $500k, 20-year term |
 
 Estimates are for planning only. They are not financial advice or insurance quotes.

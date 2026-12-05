@@ -1,4 +1,5 @@
 import Link from "next/link";
+import BudgetDashboard from "@/components/BudgetDashboard";
 import Dashboard from "@/components/Dashboard";
 
 const SOURCES = [
@@ -8,6 +9,9 @@ const SOURCES = [
   ["Auto", "$49k new-vehicle price (KBB), 6.9% APR, 72 mo"],
   ["Credit card", "$6.5k balance, 21.5% APR (Federal Reserve G.19)"],
   ["Insurance", "$2,650 auto, $2,400 home (industry averages)"],
+  ["Rent", "$1,950/mo U.S. asking rent, 1× deposit"],
+  ["Groceries & gas", "$891/mo (USDA plan), ~$180/mo (~$4.48/gal)"],
+  ["Household", "$7.7k/mo after-tax income, $6.4k/mo essentials (BLS CEX)"],
 ];
 
 function Logo() {
@@ -50,6 +54,7 @@ export default function Home() {
         </section>
 
         <Dashboard />
+        <BudgetDashboard />
       </main>
 
       <footer className="border-t border-line py-10 text-xs leading-relaxed text-muted">
