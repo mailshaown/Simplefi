@@ -1,0 +1,35 @@
+name: Publish validated SimpleFi
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Download validated V2.1 production build
+        uses: actions/download-artifact@v4
+        with:
+          name: simplefi-validated-build
+          run-id: 47562599553
+          github-token: ${{ github.token }}
+          path: out
+      - name: Check exported site
+        run: test -s out/index.html && test -d out/_next
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: out
+      - name: Deploy GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
