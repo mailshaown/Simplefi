@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --test 'src/lib/*.test.mjs'"
+    "test": "node --test 'src/lib/*.test.mjs'",
+    "build:pages": "GITHUB_PAGES=true next build && touch out/.nojekyll"
   },
   "dependencies": {
     "next": "16.5.0",
