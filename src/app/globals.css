@@ -373,3 +373,13 @@ body::before{display:none;}
 .sf-app #sf-main{min-width:0;scroll-margin-top:1rem;}.sf-app .num{overflow-wrap:anywhere;}.sf-app .truncate{white-space:normal;overflow:visible;text-overflow:clip;}
 :root[data-sf-motion="reduce"] *,:root[data-sf-motion="reduce"] *::before,:root[data-sf-motion="reduce"] *::after{animation:none!important;transition:none!important;}
 @media(max-width:420px){.sf-app .sf-nav button{flex:1 1 42%;justify-content:center;}.sf-app .field-box{max-width:100%;}.sf-app #focus-select{max-width:100%;}.sf-app .num{word-break:break-word;}}
+
+/* Accessible three-option theme switch */
+.sf-theme-switch{display:inline-flex;align-items:center;gap:3px;padding:3px;background:var(--surface-2);border:1px solid var(--line-strong);border-radius:14px;align-self:center;max-width:100%;flex-wrap:wrap;flex-shrink:0;}
+.sf-app .sf-theme-switch button{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:7px 10px;min-height:44px;min-width:44px;border:1px solid transparent;border-radius:10px;color:var(--ink-2);font-size:.8125rem;font-weight:600;}
+.sf-theme-switch svg{width:17px;height:17px;flex-shrink:0;}
+.sf-app .sf-theme-switch button[aria-pressed="true"]{background:var(--surface);border-color:var(--accent);color:var(--accent);}
+.sf-app .sf-theme-switch button[aria-pressed="true"] span{font-weight:800;text-decoration:underline;text-underline-offset:3px;}
+.sf-app .sf-theme-switch button:hover{background:var(--accent-soft);}
+@media(max-width:640px){.sf-theme-switch{align-self:flex-start;}.sf-app header{flex-wrap:wrap;}.sf-app .sf-nav{order:2;width:100%;}}
+@media(min-width:641px){.sf-app header{flex-wrap:wrap;}}
