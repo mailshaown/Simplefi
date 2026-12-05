@@ -309,7 +309,7 @@ body::before {
 
 @keyframes rise {
   from {
-    opacity: 0;
+    opacity: 1;
     transform: translateY(10px);
   }
   to {
@@ -324,7 +324,7 @@ body::before {
 
 @keyframes tick {
   from {
-    opacity: 0.35;
+    opacity: 1;
     transform: translateY(3px);
   }
   to {
@@ -383,3 +383,8 @@ body::before{display:none;}
 .sf-app .sf-theme-switch button:hover{background:var(--accent-soft);}
 @media(max-width:640px){.sf-theme-switch{align-self:flex-start;}.sf-app header{flex-wrap:wrap;}.sf-app .sf-nav{order:2;width:100%;}}
 @media(min-width:641px){.sf-app header{flex-wrap:wrap;}}
+
+/* Keep financial text fully legible throughout entrance and value animations. */
+.sf-app .rise,.sf-app .tick{opacity:1;}
+.sf-app input::placeholder{color:var(--muted);opacity:1;}
+.sf-app select option{background:var(--surface);color:var(--ink);}
