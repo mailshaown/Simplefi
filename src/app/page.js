@@ -14,7 +14,7 @@ const SOURCES = [
 
 export default function Home() {
   return (
-    <div className="relative z-10 mx-auto w-full max-w-[1240px] px-4 sm:px-6 lg:px-8">
+    <div className="relative z-10 mx-auto w-full max-w-[1240px] px-4 sm:px-6 lg:px-8 2xl:max-w-[1560px]">
       <SimpleFiWorkspace />
 
       <footer className="border-t border-line py-10 text-xs leading-relaxed text-muted">

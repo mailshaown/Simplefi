@@ -517,36 +517,73 @@ export default function SimpleFiWorkspace() {
               </div>
             </div>
 
-            {/* Quick-Load Preset Bar + Customize Modules + Clear All */}
+            {/* Quick-Load Preset Bar alongside + Customize Modules & Clear All */}
             <div className="card p-4 sm:p-5">
-              <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-                <div className="min-w-0">
-                  <p className="eyebrow">Quick-Load Scenario Presets</p>
-                </div>
+              <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
+                {/* Preset Pills */}
+                <div
+                  role="group"
+                  aria-label="Quick-Load Workspace Presets"
+                  className="flex flex-wrap items-center gap-2"
+                >
+                  <span className="eyebrow mr-1">Presets:</span>
+                  {WORKSPACE_PRESETS.map((preset) => {
+                    const active = presetState.kind === "preset" && presetState.presetId === preset.id;
+                    return (
+                      <button
+                        key={preset.id}
+                        id={`preset-${preset.id}`}
+                        type="button"
+                        aria-pressed={active}
+                        title={`${preset.subtitle}`}
+                        onClick={() => handleLoadPreset(preset.id)}
+                        className={`inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-medium transition-all active:scale-[0.98] ${
+                          active
+                            ? "bg-ink text-bg shadow-[0_4px_14px_-4px_hsl(165_25%_10%/0.35)]"
+                            : "bg-surface-2 text-ink-2 shadow-[inset_0_0_0_1px_var(--line)] hover:bg-surface hover:text-ink hover:shadow-[inset_0_0_0_1px_var(--line-strong)]"
+                        }`}
+                      >
+                        <span
+                          className={`size-1.5 rounded-full ${
+                            active ? "bg-accent" : "bg-line-strong"
+                          }`}
+                        />
+                        <span>{preset.title}</span>
+                      </button>
+                    );
+                  })}
 
-                <div className="flex flex-wrap items-center gap-2">
                   {presetState.kind === "custom" && (
                     <span
                       id="preset-pill-custom-mix"
-                      className="inline-flex items-center gap-1.5 rounded-full bg-accent-soft px-3 py-1.5 text-xs font-semibold text-ink shadow-[inset_0_0_0_1px_var(--accent)]"
+                      className="inline-flex items-center gap-1.5 rounded-full bg-accent-soft px-3.5 py-1.5 text-xs font-semibold text-ink shadow-[inset_0_0_0_1px_var(--accent)]"
                     >
                       <span className="size-1.5 rounded-full bg-accent" />
                       Custom Mix
                     </span>
                   )}
+                </div>
 
+                {/* Actions: + Customize Modules & Clear All */}
+                <div className="flex shrink-0 flex-wrap items-center gap-2">
                   <button
                     id="workspace-customize-btn"
                     type="button"
                     aria-expanded={customizerOpen}
                     onClick={() => setCustomizerOpen((v) => !v)}
-                    className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition-all active:scale-[0.98] ${
+                    className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all active:scale-[0.98] ${
                       customizerOpen
-                        ? "bg-ink text-bg"
-                        : "bg-surface-2 text-ink shadow-[inset_0_0_0_1px_var(--line-strong)] hover:bg-surface"
+                        ? "bg-accent text-accent-ink"
+                        : "bg-surface text-ink shadow-[inset_0_0_0_1px_var(--line-strong)] hover:bg-surface-2"
                     }`}
                   >
-                    <span>{customizerOpen ? "Done Customizing" : "+ Customize Modules"}</span>
+                    <span>
+                      {customizerOpen
+                        ? "Done Customizing"
+                        : presetState.kind === "custom"
+                          ? "Custom Mix · + Customize Modules"
+                          : "+ Customize Modules"}
+                    </span>
                   </button>
 
                   <button
@@ -561,56 +598,62 @@ export default function SimpleFiWorkspace() {
                 </div>
               </div>
 
-              {/* Four Preset Pills */}
-              <div
-                role="group"
-                aria-label="Workspace preset packs"
-                className="mt-3.5 grid grid-cols-1 gap-2.5 sm:grid-cols-2 xl:grid-cols-4"
-              >
-                {WORKSPACE_PRESETS.map((preset) => {
-                  const active = presetState.kind === "preset" && presetState.presetId === preset.id;
-                  return (
-                    <button
-                      key={preset.id}
-                      id={`preset-${preset.id}`}
-                      type="button"
-                      aria-pressed={active}
-                      onClick={() => handleLoadPreset(preset.id)}
-                      className={`group flex flex-col justify-between rounded-xl p-3.5 text-left transition-all active:scale-[0.99] ${
-                        active
-                          ? "bg-ink text-bg shadow-[0_6px_20px_-8px_hsl(165_25%_10%/0.35)]"
-                          : "bg-surface-2/80 text-ink shadow-[inset_0_0_0_1px_var(--line)] hover:bg-surface hover:shadow-[inset_0_0_0_1px_var(--line-strong)]"
-                      }`}
-                    >
-                      <div>
-                        <div className="flex items-start justify-between gap-2">
-                          <span className="text-[0.8125rem] leading-snug font-semibold">{preset.title}</span>
-                          <span
-                            className={`mt-0.5 size-2 shrink-0 rounded-full transition-colors ${
-                              active ? "bg-accent" : "bg-line-strong group-hover:bg-muted"
-                            }`}
-                          />
-                        </div>
-                        <p className={`mt-1 text-xs leading-relaxed ${active ? "text-bg/75" : "text-muted"}`}>
-                          {preset.subtitle}
-                        </p>
-                      </div>
+              {/* Active Scenario Subtitle + Active Module Chips */}
+              <div className="mt-3.5 flex flex-col gap-2.5 border-t border-line pt-3.5 sm:flex-row sm:items-center sm:justify-between">
+                <p className="text-xs text-muted">
+                  {presetState.kind === "preset" ? (
+                    <>
+                      <span className="font-medium text-ink-2">
+                        {WORKSPACE_PRESETS.find((p) => p.id === presetState.presetId)?.subtitle}
+                      </span>
+                      {" — "}
+                      {presetState.presetId === "renter" && "Insurance set to Renters default. "}
+                      {presetState.presetId === "homebuyer" && "Insurance set to Homeowners default. "}
+                      <span>Your entered numbers persist when switching presets.</span>
+                    </>
+                  ) : presetState.kind === "custom" ? (
+                    <span>
+                      <strong className="font-medium text-ink-2">Custom Mix</strong> — {activeModules.length}{" "}
+                      {activeModules.length === 1 ? "module" : "modules"} active. Pick any preset above to switch scenarios without losing data.
+                    </span>
+                  ) : (
+                    <span>Blank canvas — select a preset pill above or open + Customize Modules.</span>
+                  )}
+                </p>
 
-                      <div className="mt-3 flex flex-wrap gap-1">
-                        {preset.modules.map((mId) => (
-                          <span
-                            key={mId}
-                            className={`rounded-md px-1.5 py-0.5 text-[0.6875rem] leading-tight ${
-                              active ? "bg-bg/15 text-bg/90" : "bg-surface text-ink-2 shadow-[inset_0_0_0_1px_var(--line)]"
-                            }`}
+                {activeModules.length > 0 && (
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {activeModules.map((mId) => {
+                      const mod = MODULE_BY_ID[mId];
+                      if (!mod) return null;
+                      return (
+                        <span
+                          key={mId}
+                          className="inline-flex items-center gap-1 rounded-full bg-surface-2 py-0.5 pr-1 pl-2.5 text-[0.6875rem] text-ink-2 shadow-[inset_0_0_0_1px_var(--line)]"
+                        >
+                          <button
+                            type="button"
+                            onClick={() => openInFocus(mId)}
+                            title={`Open ${mod.title} in Focus Mode`}
+                            className="hover:text-ink hover:underline"
                           >
-                            {MODULE_BY_ID[mId]?.title}
-                          </span>
-                        ))}
-                      </div>
-                    </button>
-                  );
-                })}
+                            {mod.title}
+                          </button>
+                          <button
+                            id={`remove-chip-${mId}`}
+                            type="button"
+                            onClick={() => handleToggleModule(mId)}
+                            aria-label={`Remove ${mod.title} from workspace`}
+                            title="Remove from workspace"
+                            className="flex size-4 items-center justify-center rounded-full text-muted transition-colors hover:bg-warn-soft hover:text-warn"
+                          >
+                            ×
+                          </button>
+                        </span>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
 
               {/* Expandable Module Picker Tray (+ Customize Modules) */}
@@ -621,7 +664,7 @@ export default function SimpleFiWorkspace() {
                 >
                   <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                     <p className="text-xs font-medium text-ink-2">
-                      Toggle individual calculators ({activeModules.length} of {MODULES.length} active)
+                      Add or remove calculators ({activeModules.length} of {MODULES.length} active)
                     </p>
                     <button
                       id="workspace-select-all-btn"
@@ -629,7 +672,7 @@ export default function SimpleFiWorkspace() {
                       onClick={() => setActiveModules(MODULES.map((m) => m.id))}
                       className="text-xs font-medium text-accent hover:underline"
                     >
-                      Add all 10 modules
+                      Select all 10 modules
                     </button>
                   </div>
 
@@ -664,42 +707,6 @@ export default function SimpleFiWorkspace() {
                       );
                     })}
                   </div>
-                </div>
-              )}
-
-              {/* Active Module Chips (quick Focus or Remove single card) */}
-              {activeModules.length > 0 && (
-                <div className="mt-4 flex flex-wrap items-center gap-1.5 border-t border-line pt-3.5">
-                  <span className="mr-1 text-[0.6875rem] font-medium text-muted">Active cards:</span>
-                  {activeModules.map((mId) => {
-                    const mod = MODULE_BY_ID[mId];
-                    if (!mod) return null;
-                    return (
-                      <span
-                        key={mId}
-                        className="inline-flex items-center gap-1 rounded-full bg-surface-2 py-1 pr-1.5 pl-2.5 text-xs text-ink-2 shadow-[inset_0_0_0_1px_var(--line)]"
-                      >
-                        <button
-                          type="button"
-                          onClick={() => openInFocus(mId)}
-                          title={`Open ${mod.title} in Focus Mode`}
-                          className="hover:text-ink hover:underline"
-                        >
-                          {mod.title}
-                        </button>
-                        <button
-                          id={`remove-chip-${mId}`}
-                          type="button"
-                          onClick={() => handleToggleModule(mId)}
-                          aria-label={`Remove ${mod.title} from workspace`}
-                          title="Remove from workspace"
-                          className="flex size-4 items-center justify-center rounded-full text-muted transition-colors hover:bg-warn-soft hover:text-warn"
-                        >
-                          ×
-                        </button>
-                      </span>
-                    );
-                  })}
                 </div>
               )}
             </div>
@@ -737,7 +744,9 @@ export default function SimpleFiWorkspace() {
             ) : (
               <div
                 id="workspace-cards-grid"
-                className="grid grid-cols-1 gap-5 md:grid-cols-2"
+                className={`grid grid-cols-1 gap-5 md:grid-cols-2 ${
+                  activeModules.length === 3 ? "2xl:grid-cols-3" : ""
+                }`}
               >
                 {activeModules.map((id, idx) => renderModuleCard(id, idx))}
               </div>
