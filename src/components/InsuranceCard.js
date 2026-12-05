@@ -7,12 +7,14 @@ import { CalculatorCard, Fields, Headline, NumberField, Segmented, SelectField, 
 const BASELINES = {
   auto: estimateInsurance("auto", NATIONAL_AVERAGES.insurance.auto).annual,
   home: estimateInsurance("home", NATIONAL_AVERAGES.insurance.home).annual,
+  renters: estimateInsurance("renters", NATIONAL_AVERAGES.insurance.renters).annual,
   life: estimateInsurance("life", NATIONAL_AVERAGES.insurance.life).annual,
 };
 
 const COPY = {
   auto: { label: "Full-coverage auto", baseline: "35-year-old, clean record, good credit" },
   home: { label: "Homeowners", baseline: "$300k dwelling, $1,000 deductible" },
+  renters: { label: "Renters", baseline: "$30k personal property, $500 deductible" },
   life: { label: "Term life", baseline: "35-year-old, $500k, 20-year term" },
 };
 
@@ -43,7 +45,7 @@ function FactorRow({ label, value }) {
 
 export default function InsuranceCard({ values, onChange, onReset, isDefault, result, style }) {
   const { type } = values;
-  const profile = values[type];
+  const profile = values[type] ?? NATIONAL_AVERAGES.insurance[type];
   const set = (key) => (v) => onChange({ ...values, [type]: { ...profile, [key]: v } });
   const r = result ?? estimateInsurance(type, profile);
   const baseline = BASELINES[type];
@@ -68,6 +70,7 @@ export default function InsuranceCard({ values, onChange, onReset, isDefault, re
           options={[
             { value: "auto", label: "Auto" },
             { value: "home", label: "Home" },
+            { value: "renters", label: "Renters" },
             { value: "life", label: "Life" },
           ]}
         />
@@ -146,6 +149,26 @@ export default function InsuranceCard({ values, onChange, onReset, isDefault, re
                 { value: "average", label: "Average" },
                 { value: "high", label: "High (storm/fire)" },
               ]}
+            />
+          </>
+        )}
+
+        {type === "renters" && (
+          <>
+            <NumberField id="ins-renters-property" label="Personal property" prefix="$" value={profile.property} onChange={set("property")} min={10000} max={500000} sliderMax={150000} step={5000} />
+            <SelectField
+              id="ins-renters-deductible"
+              label="Deductible"
+              value={String(profile.deductible)}
+              onChange={(v) => set("deductible")(Number(v))}
+              options={[250, 500, 1000, 2500].map((d) => ({ value: String(d), label: money(d) }))}
+            />
+            <SelectField
+              id="ins-renters-liability"
+              label="Liability limit"
+              value={String(profile.liability)}
+              onChange={(v) => set("liability")(Number(v))}
+              options={[100000, 300000, 500000].map((l) => ({ value: String(l), label: money(l) }))}
             />
           </>
         )}

@@ -8,8 +8,21 @@ import { BudgetCard, Labeled, Switch, SyncedValue } from "./kit";
 
 const signed = (n) => `${n < -0.5 ? "-" : n > 0.5 ? "+" : ""}${money(Math.abs(n))}`;
 
-export default function SurplusCard({ values, mode, onModeChange, onUpdate, loggedExpenses, syncExpenses, onSyncExpensesChange, style }) {
-  const [period, setPeriod] = useState("monthly");
+export default function SurplusCard({
+  values,
+  mode,
+  onModeChange,
+  onUpdate,
+  loggedExpenses,
+  syncExpenses,
+  onSyncExpensesChange,
+  period: controlledPeriod,
+  onPeriodChange,
+  style,
+}) {
+  const [localPeriod, setLocalPeriod] = useState("monthly");
+  const period = controlledPeriod ?? localPeriod;
+  const setPeriod = onPeriodChange ?? setLocalPeriod;
 
   const monthlyIncome = values.incomeMonthly;
   const displayedIncome = period === "yearly" ? Math.round(monthlyIncome * 12) : Math.round(monthlyIncome);

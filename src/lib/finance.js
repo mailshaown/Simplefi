@@ -73,6 +73,7 @@ export const NATIONAL_AVERAGES = {
     type: "auto",
     auto: { age: 35, record: "clean", credit: "good", coverage: "full" },
     home: { dwelling: 300000, deductible: 1000, risk: "average" },
+    renters: { property: 30000, deductible: 500, liability: 100000 },
     life: { age: 35, coverage: 500000, term: 20, smoker: false, health: "average" },
   },
 };
@@ -262,6 +263,12 @@ export const INSURANCE_OPTIONS = {
     deductible: { 500: 1.08, 1000: 1, 2500: 0.88, 5000: 0.78 },
     risk: { low: 0.75, average: 1, high: 1.6 },
   },
+  renters: {
+    base: 180, // Avg. annual HO-4 renters premium (~$15/mo for $30k personal property)
+    baseProperty: 30000,
+    deductible: { 250: 1.1, 500: 1, 1000: 0.88, 2500: 0.78 },
+    liability: { 100000: 1, 300000: 1.12, 500000: 1.22 },
+  },
   life: {
     ratePer1000: 0.56, // Annual cost per $1k, 35-year-old non-smoker, 20-yr term
     policyFee: 60,
@@ -322,6 +329,18 @@ export function estimateHomeInsurance(input) {
   return finalize(annual, factors);
 }
 
+export function estimateRentersInsurance(input) {
+  const o = INSURANCE_OPTIONS.renters;
+  const property = clampNumber(input.property, 10000);
+  const factors = [
+    { label: "Personal property", value: Math.pow(property / o.baseProperty, 0.75) },
+    { label: "Deductible", value: o.deductible[input.deductible] ?? 1 },
+    { label: "Liability limit", value: o.liability[input.liability] ?? 1 },
+  ];
+  const annual = factors.reduce((acc, f) => acc * f.value, o.base);
+  return finalize(annual, factors);
+}
+
 export function estimateLifeInsurance(input) {
   const o = INSURANCE_OPTIONS.life;
   const coverage = clampNumber(input.coverage, 10000);
@@ -340,6 +359,8 @@ export function estimateInsurance(type, input) {
   switch (type) {
     case "home":
       return estimateHomeInsurance(input);
+    case "renters":
+      return estimateRentersInsurance(input);
     case "life":
       return estimateLifeInsurance(input);
     case "auto":

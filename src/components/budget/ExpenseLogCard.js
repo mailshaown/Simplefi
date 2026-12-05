@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { FREQUENCIES, GAS_BASELINE, addExpense, removeExpense, summarizeExpenses, toMonthly, updateExpense } from "@/lib/budget";
 import { money } from "@/lib/format";
 import { Breakdown, Headline, Stats } from "../ui";
@@ -74,7 +74,6 @@ function ExpenseRow({ item, color, onChange, onRemove }) {
 }
 
 export default function ExpenseLogCard({ values, mode, onModeChange, onUpdate, style }) {
-  const nextId = useRef(1);
   const [draft, setDraft] = useState({ name: "", amount: "", frequency: "monthly" });
   const summary = summarizeExpenses(values.items);
 
@@ -83,8 +82,14 @@ export default function ExpenseLogCard({ values, mode, onModeChange, onUpdate, s
     const name = draft.name.trim();
     const amount = Number(draft.amount);
     if (!name || !Number.isFinite(amount) || amount <= 0) return;
-    const item = { id: `custom-${nextId.current++}`, name, amount, frequency: draft.frequency };
-    onUpdate((curr) => ({ items: addExpense(curr.items, item) }));
+    onUpdate((curr) => {
+      const maxNum = curr.items.reduce((acc, item) => {
+        const m = /^custom-(\d+)$/.exec(item.id);
+        return m ? Math.max(acc, Number(m[1])) : acc;
+      }, 0);
+      const item = { id: `custom-${maxNum + 1}`, name, amount, frequency: draft.frequency };
+      return { items: addExpense(curr.items, item) };
+    });
     setDraft({ name: "", amount: "", frequency: draft.frequency });
   };
 
